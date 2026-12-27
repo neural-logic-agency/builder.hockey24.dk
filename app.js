@@ -27,13 +27,14 @@ const bg=p=>PHOTO[`${G(p.id).img}-${p.color}-f`].c, best=b=>lab(b)[0]>62?'black'
 const asset=(pr)=>{const c=club();if(pr.what==='crest')return c.crest?{...c,src:crestSrc(c)}:null;if(pr.what==='sponsor'&&logo(pr.value))return{...logo(pr.value),src:logoSrc(pr.value)};return null};
 function look(pr,b){ // -> {src?,color?,fixed?}
  const a=asset(pr), t=pr.tone||'auto';
- if(!a){const auto=TONE[best(b)],w=TONE[t];return{color:!w||clash(w,b)?auto:w,fixed:!!w&&clash(w,b)}}
- const mains=[a.main].flat(), hit=!a.box&&!a.edge&&mains.some(m=>clash(m,b));
- if(TONE[t]&&a.line){return clash(TONE[t],b)?{src:a.src,color:TONE[best(b)],fixed:true}:{src:a.src,color:TONE[t]}}
+ if(!a){const auto=TONE[best(b)],w=TONE[t];const bad=!!w&&!pr.sure&&clash(w,b);return{color:!w||bad?auto:w,fixed:bad}}
+ const mains=[a.main].flat(), hit=!pr.sure&&!a.box&&!a.edge&&mains.some(m=>clash(m,b));
+ if(TONE[t]&&a.line){return!pr.sure&&clash(TONE[t],b)?{src:a.src,color:TONE[best(b)],fixed:true}:{src:a.src,color:TONE[t]}}
  if(hit)return{src:a.src,color:TONE[best(b)],fixed:true};
  if(a.line&&a===a&&pr.what==='crest'&&a.main!=='#000000')return{src:a.src,color:mains[0]};
  return{src:a.src};
 }
+const shown=p=>p.prints.map(x=>{const k=look(x,bg(p));return k.fixed?{...x,tone:k.color===TONE.white?'white':'black'}:x}),inView=()=>st.pieces.map(p=>({...p,prints:shown(p)}));
 const label=pr=>pr.what==='crest'?T().crest:pr.what==='sponsor'?(logo(pr.value)?(logo(pr.value).name||T().theLogo):pr.value):pr.what==='name'?T().name:pr.what==='number'?T().number:pr.value;
 const words=pr=>{const pl=st.players[st.pv];return pr.what==='name'?(pl?.name||'JENSEN').split(' ').slice(-1)[0].toUpperCase():pr.what==='number'?String(pl?.number||'10'):pr.what==='crest'?club().name:String(pr.value||'')};
 
@@ -69,6 +70,7 @@ function put(p,pr,notes){
   if(!free){notes.push(T().brandfull(g.brand));return false}
   pr.spot=free;notes.push(T().brandspot(g.brand,L(SPOTS[free])))}
  pr.size=['s','m','l'].includes(pr.size)?pr.size:'m';if(p.off)delete p.off[pr.what];
+ if(p.prints.some(x=>x.sure&&x.what===pr.what&&x.value===pr.value&&x.tone===pr.tone))pr.sure=1; // bigger or elsewhere: what they insisted on stays
  p.prints=p.prints.filter(x=>x.spot!==pr.spot);p.prints.push(pr);
  const k=look(pr,bg(p));if(k.fixed)notes.push(T().clash(pr.what==='name'||pr.what==='number'||pr.what==='text'?words(pr):label(pr),L(COLORS[p.color]),k.color===TONE.white?T().white:T().black));
  if(pr.what==='sponsor'&&!logo(pr.value)){if(!H)notes.push(T().temp(pr.value));else if(!busy)notes.push(Z().hunt.name(pr.value))}if(pr.what==='crest'&&!club().crest)notes.push(T().nocrest);
@@ -78,18 +80,18 @@ function piece(id,color,notes){
  const g=G(id);if(!g)return null;let p=P(id);
  if(color&&!g.colors.includes(color)){notes.push(T().nocolor(`${L(g)} ${g.model}`,L(COLORS[color])||color,g.colors.map(c=>L(COLORS[c])).join(', ')));color=null}
  if(!p){p={id,color:color||g.colors[0],prints:[],qty:null};st.pieces.push(p)}
- else if(color&&color!==p.color){p.color=color;const b=bg(p);p.prints.forEach(x=>{const k=look(x,b);if(k.fixed)notes.push(T().clash(['name','number','text'].includes(x.what)?words(x):label(x),L(COLORS[color]),k.color===TONE.white?T().white:T().black))})}
+ else if(color&&color!==p.color){p.color=color;const b=bg(p);p.prints.forEach(x=>{delete x.sure;const k=look(x,b);if(k.fixed)notes.push(T().clash(['name','number','text'].includes(x.what)?words(x):label(x),L(COLORS[color]),k.color===TONE.white?T().white:T().black))})}
  return p;
 }
 const logoKey=v=>{const n=x=>x.toLowerCase().replace(/[^\p{L}\d]/gu,''),q=n(v);return logo(v)?v:q.length<2?v:[...new Set([...Object.keys(st.logos).reverse(),...club().sponsors,...Object.keys(LOGOS)])].find(k=>{const m=n(logo(k)?.name||'');return q.length<3?m===q:m.startsWith(q)})||v};
-function clean(a){return{what:['crest','sponsor','text','name','number'].includes(a.what)?a.what:'text',value:a.value==null?'':a.what==='sponsor'?logoKey(String(a.value).slice(0,40)):String(a.value).slice(0,40),spot:String(a.spot||''),tone:a.tone||'auto',size:a.size}}
+function clean(a){return{what:['crest','sponsor','text','name','number'].includes(a.what)?a.what:'text',value:a.value==null?'':a.what==='sponsor'?logoKey(String(a.value).slice(0,40)):String(a.value).slice(0,40),spot:String(a.spot||''),tone:a.tone||'auto',size:a.size,...(a.sure===true?{sure:1}:{})}}
 function run(actions,on=st.active){
  const notes=[];let choices=null;snap();const moved=st.active!==on,was0=st.active,hit=new Set();let front='';
  const at=id=>{const p=P(id)||(!G(id)&&(P(on)||act()));if(p)hit.add(p.id);return p||(G(id)?(hit.add(id),piece(id,null,notes)):null)};
  for(const a of Array.isArray(actions)?actions:[]){try{
   for(const k of['piece','id','from'])if(a?.[k]==='open')a[k]=P(on)?on:act()?.id||firstPiece();
   if(a.do==='piece'){const had=P(a.id),p=piece(a.id,a.color,notes);if(p){if(had)hit.add(p.id);else front=p.id}}
-  else if(a.do==='swap'){const o=P(a.from);if(o&&G(a.to)){const was=o.prints;st.pieces=st.pieces.filter(x=>x!==o);const p=piece(a.to,a.color||(G(a.to).colors.includes(o.color)?o.color:null),notes);p.qty=o.qty;was.forEach(x=>put(p,{...x},notes));st.players.forEach(r=>{if(r.piece===a.from)r.piece=a.to;if(r.sizes?.[a.from]!=null){r.sizes[a.to]=r.sizes[a.from];delete r.sizes[a.from]}});if(on===a.from)on=p.id;front=p.id}}
+  else if(a.do==='swap'){const o=P(a.from);if(o&&G(a.to)){const was=o.prints;st.pieces=st.pieces.filter(x=>x!==o);const p=piece(a.to,a.color||(G(a.to).colors.includes(o.color)?o.color:null),notes);p.qty=o.qty;was.forEach(x=>put(p,{...x,sure:p.color===o.color?x.sure:undefined},notes));st.players.forEach(r=>{if(r.piece===a.from)r.piece=a.to;if(r.sizes?.[a.from]!=null){r.sizes[a.to]=r.sizes[a.from];delete r.sizes[a.from]}});if(on===a.from)on=p.id;front=p.id}}
   else if(a.do==='drop'){st.pieces=st.pieces.filter(p=>p.id!==a.id);if(st.active===a.id)st.active=st.pieces[0]?.id||null}
   else if(a.do==='print'){for(const p of a.piece==='all'?st.pieces:[at(a.piece)].filter(Boolean)){const c=clean(a);if(a.piece==='all')hit.add(p.id);if(a.piece==='all'&&!G(p.id).spots[c.spot])continue;put(p,c,notes)}}
   else if(a.do==='unprint'){const p=G(a.piece)?P(a.piece):P(on)||act();if(p)hit.add(p.id),keepOff(p,a.spot),p.prints=p.prints.filter(x=>x.spot!==a.spot)}
@@ -162,11 +164,11 @@ async function ask(text,logos){
  spend();
  const h=[];for(const m of st.msgs.slice(-24)){const role=m.r==='a'?'assistant':'user';let c=m.r==='n'?`(The page changed this by itself: ${m.text})`:m.r==='a'?(m.raw||m.text):m.logos?`${m.text}\n(Uploaded just now: ${m.logos.map(k=>`key ${k}, file name "${st.logos[k]?.name||'says nothing'}"`).join('; ')}. ${canSee?'The picture is attached. Look at it.':'You cannot see the picture; go by the name.'})`:m.text;if(m.picked)c=`(Selected with a click: ${m.picked})\n${c}`;if(m.on)c=`(Open on the screen: ${m.on})\n${c}`;if(m.hand?.length&&m.r==='u')c=`(Changed on the page by hand since your last answer: ${m.hand.join('; ')})\n${c}`;if(h.length&&h[h.length-1].role===role)h[h.length-1].content+='\n'+c;else h.push({role,content:c})}
  if(h[0].role==='assistant')h.unshift({role:'user',content:'(The person has just arrived.)'});
- let screen='';const told=selmaPrompt({...st,open:on,who:who()},cfg.prices,{...club(),sponsors:sponsorsNow().filter(k=>!st.logos[k])},logo).replace(/NOW ON THE SCREEN\n[\s\S]*?\n\n(?=HOW YOU ACT\n)/,x=>{screen=x;return''});
+ let screen='';const told=selmaPrompt({...st,pieces:inView(),open:on,who:who()},cfg.prices,{...club(),sponsors:sponsorsNow().filter(k=>!st.logos[k])},logo).replace(/NOW ON THE SCREEN\n[\s\S]*?\n\n(?=HOW YOU ACT\n)/,x=>{screen=x;return''});
  h.at(-1).content=`(Written by the page, not by the person)\n${screen}(End of what the page wrote)\n${h.at(-1).content}`;
  h[0].content=told+'\n\n=== THE CONVERSATION ===\n'+h[0].content;
  try{
-  if(H){const r=await H.talk({st:{...st,open:on,who:who()},text,pics:logos?await Promise.all(logos.map(k=>forEyes(st.logos[k].src))):[],logos,onText:t=>{live=t;showLive(t)}});own8(r);heard();const[t,acts]=parse(r.text),x=acts?run(acts,on||undefined):{notes:[]};x.notes.push(...promised(t,acts,text,on));say('a',t||'…',{raw:1,choices:x.choices});note(x.notes);st.seen=design();for(const a of(Array.isArray(acts)?acts:[]).filter(a=>a?.do==='fetch').slice(0,3))hunt(a);
+  if(H){const r=await H.talk({st:{...st,pieces:inView(),open:on,who:who()},text,pics:logos?await Promise.all(logos.map(k=>forEyes(st.logos[k].src))):[],logos,onText:t=>{live=t;showLive(t)}});own8(r);heard();const[t,acts]=parse(r.text),x=acts?run(acts,on||undefined):{notes:[]};x.notes.push(...promised(t,acts,text,on));say('a',t||'…',{raw:1,choices:x.choices});note(x.notes);st.seen=design();for(const a of(Array.isArray(acts)?acts:[]).filter(a=>a?.do==='fetch').slice(0,3))hunt(a);
   }else{const pics=logos&&canSee?await Promise.all(logos.map(k=>forEyes(st.logos[k].src))):null;const r=await sample(h,{cache:false,...(pics?{images:pics}:{}),modelTier:'default',onText:({text:t})=>{live=t;showLive(t)}});
   heard();const [t,acts]=parse(r.text);const x=acts?run(acts,on||undefined):{notes:[]};x.notes.push(...promised(t,acts,text,on));say('a',t||'…',{raw:r.text,choices:x.choices});note(x.notes);st.seen=design()}
  }catch(e){console.warn(e);if(live&&e?.code!=='refused'&&parse(live)[0])say('a',parse(live)[0]);if(H){const w=stopped(e);if(w)say('n',w)}else say('n',e?.code==='rate_limited'?T().busy:e?.code==='not_granted'?T().noai:T().fail)}
@@ -360,7 +362,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(d.w){let v=d.x||'';if(d.own){v=$('#own').value.trim();if(!v)return $('#own').focus();if(d.w==='sponsor'){v=logoKey(v)}}add={what:d.w,value:v.slice(0,40)};return draw()}
  if(d.spot)return place(d.spot);
  if(d.pr){if(Date.now()-dragged<300)return;sel=sel===d.pr?null:d.pr;add=null;return draw()}
- if(d.tone||d.size){snap();const p=act(),x=p.prints.find(q=>q.spot===sel),n=[];if(d.tone)x.tone=d.tone;if(d.size)x.size=d.size;if(d.tone){const k=look(x,bg(p));if(k.fixed){n.push(T().clash(label(x),L(COLORS[p.color]),k.color===TONE.white?T().white:T().black));x.tone='auto'}}note(n,1);return draw()}
+ if(d.tone||d.size){snap();const p=act(),x=p.prints.find(q=>q.spot===sel),n=[];if(d.tone){x.tone=d.tone;delete x.sure}if(d.size)x.size=d.size;if(d.tone){const k=look(x,bg(p));if(k.fixed){n.push(T().clash(label(x),L(COLORS[p.color]),k.color===TONE.white?T().white:T().black));x.tone='auto'}}note(n,1);return draw()}
  if(d.idea){const x=st.ideas[+d.idea];snap();const now=build(x),had=now.length&&now.every(p=>P(p.id));st.pieces=had?st.pieces.map(p=>{const q=now.find(n=>n.id===p.id);return q?{...q,qty:p.qty}:p}):now;st.active=now[0]?.id;st.ideas=null;return void ask(x.title)}
 });
 const enter=v=>st.view==='hello'?answer(v):ask(v);

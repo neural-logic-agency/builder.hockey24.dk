@@ -91,7 +91,7 @@ function run(actions,on=st.active){
  for(const a of Array.isArray(actions)?actions:[]){try{
   for(const k of['piece','id','from'])if(a?.[k]==='open')a[k]=P(on)?on:act()?.id||firstPiece();
   if(a.do==='piece'){const had=P(a.id),p=piece(a.id,a.color,notes);if(p){if(had)hit.add(p.id);else front=p.id}}
-  else if(a.do==='swap'){const o=P(a.from);if(o&&G(a.to)){const was=o.prints;st.pieces=st.pieces.filter(x=>x!==o);const p=piece(a.to,a.color||(G(a.to).colors.includes(o.color)?o.color:null),notes);p.qty=o.qty;was.forEach(x=>put(p,{...x,sure:p.color===o.color?x.sure:undefined},notes));st.players.forEach(r=>{if(r.piece===a.from)r.piece=a.to;if(r.sizes?.[a.from]!=null){r.sizes[a.to]=r.sizes[a.from];delete r.sizes[a.from]}});if(on===a.from)on=p.id;front=p.id}}
+  else if(a.do==='swap'){const o=P(a.from);if(o&&G(a.to)){const was=o.prints;st.pieces=st.pieces.filter(x=>x!==o);const p=piece(a.to,a.color||(G(a.to).colors.includes(o.color)?o.color:null),notes);p.qty=o.qty;p.off={...p.off,...o.off};was.forEach(x=>put(p,{...x,sure:p.color===o.color?x.sure:undefined},notes));st.players.forEach(r=>{if(r.piece===a.from)r.piece=a.to;if(r.sizes?.[a.from]!=null){r.sizes[a.to]=r.sizes[a.from];delete r.sizes[a.from]}});if(on===a.from)on=p.id;front=p.id}}
   else if(a.do==='drop'){st.pieces=st.pieces.filter(p=>p.id!==a.id);if(st.active===a.id)st.active=st.pieces[0]?.id||null}
   else if(a.do==='print'){for(const p of a.piece==='all'?st.pieces:[at(a.piece)].filter(Boolean)){const c=clean(a);if(a.piece==='all')hit.add(p.id);if(a.piece==='all'&&!G(p.id).spots[c.spot])continue;put(p,c,notes)}}
   else if(a.do==='unprint'){const p=G(a.piece)?P(a.piece):P(on)||act();if(p)hit.add(p.id),keepOff(p,a.spot),p.prints=p.prints.filter(x=>x.spot!==a.spot)}

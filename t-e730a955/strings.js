@@ -6,7 +6,7 @@ da:{
  mic:'Tal til Selma',micStop:'Færdig, send',hear:'Jeg lytter …',micNo:'Mikrofonen er ikke tilgængelig her. Skriv til Selma i stedet.',
  hi:n=>n?`Hej ${n}. Velkommen indenfor.`:'Hej. Velkommen indenfor.',
  lead:c=>`Hvordan skal ${c} se ud næste sæson?`,
- sub:'Jeg er Selma, Hockey24\'s AI. Skriv, hvad I drømmer om, så tegner jeg det, mens vi snakker. Du behøver ikke have noget klar.',
+ sub:'Jeg er Selma, Hockey24s AI. Skriv, hvad I drømmer om, så tegner jeg det, mens vi snakker. Du behøver ikke have noget klar.',
  ph:['Vi vil gerne have noget mere moderne, men stadig rødt …','Vi har fået byens sparekasse som ny sponsor …','30 børn skal have nyt tøj inden marts …'],
  sub2:'Nu ved jeg det, jeg skal bruge. Skriv, hvad I drømmer om, så tegner jeg det, mens vi snakker.',
  send:'Send',ideas:'Giv mig tre forslag',today:'Start fra det, vi spiller i nu',self:'Jeg tegner selv',or:'Eller vælg din egen vej',

@@ -13,7 +13,7 @@
   await tryKey();if(!me&&!away&&linked&&linked!==mine){key=linked;await tryKey()}
   if(away)return; // our server is away for a moment: the person keeps the link, and no new place of the invitation is used
   let keep=false;const off=e=>!e.status||e.status>=500||(e.status===429&&!e.why);
-  if(!me&&i)try{put((await call('POST','enter',{invite:i})).token);me=await call('GET','me')}catch(e){console.warn('invitation',e.code);if(!key&&off(e)){keep=true;opened={error:'away'}}}
+  if(!me&&i)try{put((await call('POST','enter',{invite:i})).token);me=await call('GET','me')}catch(e){console.warn('invitation',e.code);if(!key&&off(e)){keep=true;opened={error:'away'}}else if(!key)opened={error:'invite'}}
   if(s){try{const o=await call('POST','share/open',{share:s},!me);if(o.token){put(o.token);me=await call('GET','me')}opened={design:o.design,kind:o.kind,...(o.other?{other:true,share:s,lang:o.lang,why:o.why}:{})}}catch(e){keep=off(e)||e.status===429;opened=off(e)?{error:'away',lang:e.lang}:{error:e.code,why:e.why,lang:e.lang}}} // other: the link to the yes lives but lets this visitor in nowhere (why: used by somebody else, or no place just now); its secret stays in memory only, to ask the person it went to. why on a refusal: what happened to a link we know (deal.ts, open)
   if((i||s)&&!keep)history.replaceState(null,'',location.pathname)})();
  const pics=new Map(),held=new Map(),snap=v=>({exists:v!=null,data:()=>v});

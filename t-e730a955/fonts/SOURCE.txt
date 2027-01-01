@@ -1,0 +1,42 @@
+Archivo, the Builder's one typeface, served from our own address so that no visitor's browser asks Google for it.
+
+Files (variable font: width 62 to 125 %, weight 400 to 800, upright), taken unchanged on 29 December 2026:
+  archivo-latin.woff2       https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdnoLmvDIaI.woff2
+  archivo-latin-ext.woff2   https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdfoLmvDIaK18A.woff2
+  archivo-vietnamese.woff2  https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSfdboLmvDIaK18A.woff2
+These are the same three files the page loaded from Google before (style sheet
+https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap, version v25).
+
+sha256
+  4c98b9d490d1698ec95f2ff17a6c7d0e72691864c0c5d7bc2a2c161b45afe5ad  archivo-latin.woff2
+  a75c792f980dc1dbe0e85efb721808267e32d2e7ef6c4a99d525c842d8712a08  archivo-latin-ext.woff2
+  e65711486b93fdc7683ea3c64e713fa0224a93e444ec97e323917e61ebd17772  archivo-vietnamese.woff2
+
+Licence: SIL Open Font License 1.1, Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo).
+The licence text is OFL.txt beside this file (from https://raw.githubusercontent.com/google/fonts/main/ofl/archivo/OFL.txt, same day).
+The licence allows using and passing on the files, also with a product, as long as the licence text goes with them.
+
+
+Stage D: two more typefaces a club can choose for its texts, names and numbers. With Archivo they are the three stand-ins
+a club designs with until the print shop has sent the list of fonts it prints. Taken unchanged on 29 December 2026:
+
+Oswald, weight 600 (a narrow sports face)
+  oswald-latin.woff2        https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1y9osUZiZSSUhiCXAA.woff2
+  oswald-latin-ext.woff2    https://fonts.gstatic.com/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1y9osUhiZSSUhiCXABTV.woff2
+  (style sheet https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap, version v57)
+Zilla Slab, weight 700 (a face with slab serifs)
+  zillaslab-latin.woff2     https://fonts.gstatic.com/s/zillaslab/v12/dFa5ZfeM_74wlPZtksIFYoEf6HOpW3pwfa0.woff2
+  zillaslab-latin-ext.woff2 https://fonts.gstatic.com/s/zillaslab/v12/dFa5ZfeM_74wlPZtksIFYoEf6H2pW3pwfa3Efg.woff2
+  (style sheet https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&display=swap, version v12)
+
+sha256
+  b5298a57a4f1058d9cf45db659c5b29f21f55b6f9fd0efc6faa13b1b8db523b6  oswald-latin.woff2
+  bc7636557ed9fdf8ee866958d8a3f9a58829833e7944ef21fb9b360922f5d355  oswald-latin-ext.woff2
+  6d5ec30c781ce44aef71e9ea386f861a6a74db5dc162fbbc126fb522519c38a3  zillaslab-latin.woff2
+  413b9498c1fde415dfadc210e0234f2c36e84b41f1d46a2253f9a6c52add8a55  zillaslab-latin-ext.woff2
+
+Licence of both: SIL Open Font License 1.1.
+  Oswald: Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont); text in OFL-oswald.txt
+  (from https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/OFL.txt, same day).
+  Zilla Slab: Copyright 2017, The Mozilla Foundation; text in OFL-zillaslab.txt
+  (from https://raw.githubusercontent.com/google/fonts/main/ofl/zillaslab/OFL.txt, same day).

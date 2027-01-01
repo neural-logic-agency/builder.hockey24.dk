@@ -1,6 +1,7 @@
 const Names=(()=>{
  const isSize=x=>/^(x{0,3}s|m|x{0,4}l|[2-5]xl|1\d\d|9\d|\d\d[/-]\d\d|1\d\d[/-]1\d\d)$/i.test(x);
- const parse=t=>String(t??'').normalize('NFC').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const r={name:'',number:'',size:''},tab=/[\t;|]/.test(l);let c=(tab?l.split(/[\t;|]/):l.replace(/^\d+[.)]\s+(?=\p{L})/u,'').split(/[,\s]+/)).map(x=>x.trim().replace(/^(nr\.?|no\.?|#|str\.?|gr\.?|größe|størrelse)\s*:?\s*/i,'')).filter(Boolean),n=[];
+ const HEAD=/^(?:#|(?:rückennummer|nummer|number|nr|no|str|gr|größe|groesse|størrelse|size)(?=[\s.:\d]|$)\.?)\s*:?\s*/i;
+ const parse=t=>String(t??'').normalize('NFC').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const r={name:'',number:'',size:''},tab=/[\t;|]/.test(l);let c=(tab?l.split(/[\t;|]/):l.replace(/^\d+[.)]\s+(?=\p{L})/u,'').split(/[,\s]+/)).map(x=>x.trim().replace(HEAD,'')).filter(Boolean),n=[];
   for(const x of c){if(!r.number&&/^\d{1,2}$/.test(x))r.number=x;else if(!r.size&&isSize(x))r.size=x.toUpperCase();else if(/^[-–:]$/.test(x))continue;else n.push(x)}
   r.name=n.join(' ').slice(0,40);return r}).filter(r=>!(/^(navn|name|spieler|spiller)/i.test(r.name)&&!r.number)&&(r.name||r.number)).slice(0,200);
  const set=s=>new Set(s.split(/\s+/).filter(Boolean));

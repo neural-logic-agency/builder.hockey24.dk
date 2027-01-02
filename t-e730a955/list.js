@@ -3,7 +3,7 @@ const Names=(()=>{
  const HEAD=/^(?:#|(?:rückennummer|nummer|number|nr|no|str|gr|größe|groesse|størrelse|size)(?=[\s.:\d]|$)\.?)\s*:?\s*/i;
  const parse=t=>String(t??'').normalize('NFC').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const r={name:'',number:'',size:''},tab=/[\t;|]/.test(l);let c=(tab?l.split(/[\t;|]/):l.replace(/^\d+[.)]\s+(?=\p{L})/u,'').split(/[,\s]+/)).map(x=>x.trim().replace(HEAD,'')).filter(Boolean),n=[];
   for(const x of c){if(!r.number&&/^\d{1,2}$/.test(x))r.number=x;else if(!r.size&&isSize(x))r.size=x.toUpperCase();else if(/^[-–:]$/.test(x))continue;else n.push(x)}
-  r.name=n.join(' ').slice(0,40);return r}).filter(r=>!(/^(navn|name|spieler|spiller)/i.test(r.name)&&!r.number)&&(r.name||r.number)).slice(0,200);
+  r.name=n.join(' ').slice(0,60);return r}).filter(r=>!(/^(navn|name|spieler|spiller)/i.test(r.name)&&!r.number)&&(r.name||r.number)).slice(0,200);
  const set=s=>new Set(s.split(/\s+/).filter(Boolean));
  const PLAIN=set(`trikot trikots hemd hemden shirt shirts tshirt tshirts t-shirt t-shirts hose hosen rock röcke roecke skort skorts shorts stutzen socken strümpfe struempfe jacke jacken hoodie hoodies pullover pulli pullis sweatshirt sweatshirts sweater softshell kapuze polo polos tasche taschen mütze mützen anzug anzüge trainingsanzug trainingsanzüge leibchen set sets heim auswärts ausweich heimtrikot auswärtstrikot
   kappe kappen cap caps rucksack rucksäcke schal schals handschuhe schläger bälle ball trinkflasche trinkflaschen handtuch handtücher stirnband stirnbänder beutel weste westen kurzarm langarm
@@ -67,7 +67,7 @@ const Names=(()=>{
   if(!(up||low)&&!(core.some(first)&&core.every(x=>named(x)||UP.test(x)||INI.test(x))))return no; // capital and small letters mixed in one row ("Anna schmidt"): only names we know
   if(low&&!num&&!core.every(named))return no; // small-written words without a number: only names we know ("anna schmidt"), never "eher sportlich"
   if(core.length===1&&!known&&!num)return no; // one word alone: a name we know, or a number beside it
-  r.name=w.join(' ').slice(0,40);const full=core.length>=2&&clean.length===core.length&&(up||num)&&!core.some(x=>BIZ.test(x));
+  r.name=w.join(' ').slice(0,60);const full=core.length>=2&&clean.length===core.length&&(up||num)&&!core.some(x=>BIZ.test(x));
   return{p:true,weak:core.length===1&&!num,full,sure:full&&(num||core.some(first)),...r}};
  const rowsOf=t=>{const o=[];for(const l of t.split('\n')){let last=null;for(const p of l.split(/[,;\t\/]| [-–—] | (?:und|og|and|&|\+) /i)){if(!p.trim())continue;if(last!==null&&bare(p)){o[last]+=' '+p;continue}last=o.push(p)-1}}return o.map(row).filter(Boolean)};
  const SEP=/([,;:\/|·•*+&!?\n]+)/;
@@ -91,8 +91,8 @@ const Names=(()=>{
    else{let c=0;while(j<n&&c<3){const m=T[j];if(m.c==='L'&&!m.brk){j++;continue}if(m.c==='N'&&(!m.brk||m.brk===':'||T[j-1].c==='L')){takeN(m);c++;j++;continue}break}}
    if(isF){// "Schmidt, Anna 7": a family name alone, a comma, then the first name
     if(!more&&i>0&&loneC===i-1&&k.brk===','){name.push(T[loneC].x);more=true}
-    Fg++;fd.add(k.x.toLowerCase());if(more||hasN)Fatt++;if(hasN)Pn++;rows.push({name:name.join(' ').slice(0,40),number,size})}
-   else if(hasN){Pn++;rows.push({name:name.join(' ').slice(0,40),number,size})}
+    Fg++;fd.add(k.x.toLowerCase());if(more||hasN)Fatt++;if(hasN)Pn++;rows.push({name:name.join(' ').slice(0,60),number,size})}
+   else if(hasN){Pn++;rows.push({name:name.join(' ').slice(0,60),number,size})}
    else{if(unknown>=4)run4=true;if(len>=2)stretch++;if(len===1)loneC=i}
    i=j}
   let v='no';if(fd.size>=3)v=Fatt*2>Fg?'list':'maybe';else if(fd.size===2&&Fatt===Fg)v='maybe';

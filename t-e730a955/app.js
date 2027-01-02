@@ -163,7 +163,7 @@ function put(p,pr,notes){
  if(p.prints.some(x=>x.sure&&x.what===pr.what&&x.value===pr.value&&x.tone===pr.tone))pr.sure=1; // bigger or elsewhere: what they insisted on stays
  {const o=p.prints.find(x=>x.what===pr.what&&x.value===pr.value);if(pr.what==='text'&&pr.arc==null&&o?.arc)pr.arc=1;if(pr.what!=='text'||!pr.arc)delete pr.arc;if(!pr.ink&&o?.ink&&o.tone===pr.tone)pr.ink=o.ink;if(pr.ink&&Ink.read(Ink.name(pr.ink))?.hex!==pr.tone)delete pr.ink}
  const o0=p.prints.find(x=>x.what===pr.what&&x.value===pr.value),was={lost:!!o0&&!!look(o0,bg(p)).lost,small:!!o0&&checkOf(p,o0)?.level==='small'};
- p.prints=p.prints.filter(x=>x.spot!==pr.spot);p.prints.push(pr);
+ {const i=p.prints.findIndex(x=>x.spot===pr.spot);/* it takes the place of what stood there: the same print set again is no change of the design (2 January 2027: it ended an offer) */if(i<0)p.prints.push(pr);else p.prints=p.prints.map((x,n)=>n===i?pr:x).filter((x,n)=>n===i||x.spot!==pr.spot)}
  const k=look(pr,bg(p));if(k.fixed)notes.push(T().clash(pr.what==='text'?words(pr):label(pr),L(COLORS[p.color]),k.color===TONE.white?T().white:T().black));
  if(k.lost&&!was.lost)notes.push(T().lost(label(pr),L(COLORS[p.color])));{const c=checkOf(p,pr);if(c?.level==='small'&&!was.small)notes.push(T().chk.note(label(pr),c))}
  if(pr.what==='sponsor'&&!logo(pr.value)){if(!H)notes.push(T().temp(pr.value));else if(!busy)notes.push(Z().hunt.name(pr.value))}if(pr.what==='crest'&&!club().crest&&!looking())notes.push(T().nocrest);
@@ -188,7 +188,7 @@ function run(actions,on=st.active,ask=null){
   if(a.do==='piece'){const had=P(a.id),p=piece(a.id,a.color,notes);if(p){if(had)hit.add(p.id);else front=p.id}}
   else if(a.do==='swap'){const o=P(a.from);if(o&&G(a.to)){const was=o.prints;st.pieces=st.pieces.filter(x=>x!==o);const p=piece(a.to,a.color||(colorsOf(a.to).includes(o.color)?o.color:null),notes);p.qty=o.qty;p.off={...p.off,...o.off};was.forEach(x=>put(p,{...x,sure:p.color===o.color?x.sure:undefined},notes));st.players.forEach(r=>{if(r.piece===a.from)r.piece=a.to;if(r.sizes?.[a.from]!=null){r.sizes[a.to]=r.sizes[a.from];delete r.sizes[a.from]}});if(on===a.from)on=p.id;front=p.id}}
   else if(a.do==='drop'){st.pieces=st.pieces.filter(p=>p.id!==a.id);if(st.active===a.id)st.active=st.pieces[0]?.id||null}
-  else if(a.do==='print'){for(const p of a.piece==='all'?st.pieces:[at(a.piece)].filter(Boolean)){const c=clean(a);if(a.piece==='all')hit.add(p.id);if(a.piece==='all'&&!G(p.id).spots[c.spot])continue;if(unasked(p,c,ask)){late.push({...c,piece:p.id});continue}put(p,c,notes)}}
+  else if(a.do==='print'){for(const p of a.piece==='all'?st.pieces:[at(a.piece)].filter(Boolean)){const c=clean(a);if(a.piece==='all')hit.add(p.id);if(a.piece==='all'&&!G(p.id).spots[c.spot])continue;if(unasked(p,c,ask)){late.push({...c,piece:p.id});continue}if(c.what==='crest'&&st.swap&&actions.some(x=>x?.do==='logo'&&x.key===st.swap)&&p.prints.some(x=>x.what==='crest'&&x.spot===c.spot))continue;/* the new crest is still asked about: the old one stays as it is */put(p,c,notes)}}
   else if(a.do==='unprint'){const p=G(a.piece)?P(a.piece):P(on)||act();if(p)hit.add(p.id),keepOff(p,a.spot),p.prints.some(x=>x.what==='crest'&&x.spot===a.spot)&&!(Array.isArray(actions)&&actions.some(b=>b?.do==='print'&&b.what==='crest'))&&(st.bare=[...new Set([...(st.bare||[]),p.id])]),p.prints=p.prints.filter(x=>x.spot!==a.spot)}
   else if(a.do==='show'){if(P(a.piece))front=a.piece,st.all=null}
   else if(a.do==='all'){st.all=(Array.isArray(a.pieces)?a.pieces:[]).filter(k=>P(k));sel=add=null}
@@ -252,7 +252,7 @@ const keepOff=(p,spot)=>{const w=p.prints.find(x=>x.spot===spot)?.what;if(w==='n
 
 const upNew=()=>{for(;;){const k='up'+(100000000+Math.floor(Math.random()*900000000));if(!st.logos[k])return k}},upOf=(club,name,taken)=>{for(let i=0;;i++){const k='up'+(100000000+parseInt(hashOf('logo|'+club+'|'+name+(i?'|'+i:'')),36)%900000000);if(!taken.has(k)){taken.add(k);return k}}};
 const picsOf=l=>{const s=new Set();for(const d of listOf(l))for(const p of listOf(d?.pieces))for(const x of listOf(p?.prints))if(x?.what==='sponsor'&&typeof x.value==='string')s.add(x.value);return s};
-const setCrest=k=>{st.crest=k;const l=st.logos[k],c=(l.colors||[]).find(h=>{const[x,a,b]=lab(h);return Math.hypot(a,b)>22&&x<80});if(!CLUBS[st.club]&&c&&!st.ownColor)st.ownColor=c;if(CLUBS[st.club])origOf(k).then(s=>s&&fixClub('crest',{orig:s}))};
+const setCrest=k=>{st.crest=k;if(st.swap===k)st.swap='';/* answered, by button or in words */const l=st.logos[k],c=(l.colors||[]).find(h=>{const[x,a,b]=lab(h);return Math.hypot(a,b)>22&&x<80});if(!CLUBS[st.club]&&c&&!st.ownColor)st.ownColor=c;if(CLUBS[st.club])origOf(k).then(s=>s&&fixClub('crest',{orig:s}))};
 const asSponsor=k=>{if(CLUBS[st.club])origOf(k).then(s=>s&&fixClub('sponsor_add',{orig:s,name:st.logos[k]?.name||''}))};
 const fill=k=>{const n=x=>String(x).toLowerCase().replace(/[^\p{L}\d]/gu,''),m=n(logo(k).name);let hit=0;if(m.length>1)for(const p of st.pieces)for(const x of p.prints)if(x.what==='sponsor'&&!logo(x.value)){const q=n(x.value);if(q===m||(q.length>3&&m.startsWith(q))||(m.length>3&&q.startsWith(m))){x.value=k;hit++}}return hit};
 async function bring(files,spot,own,photo){if(looksOnly())return;
